@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>내 채널 현황</title>
+<meta name="claude:search" content="유튜브 채널 7개와 SNS 계정의 구독자, 팔로워, 영상 수, 최근 조회수를 한 화면에 모아 보는 휴대폰용 현황판입니다. 채널마다 프로필 사진과 그 채널 색으로 꾸민 카드가 있고, 몇 분마다 새 숫자로 바뀝니다. 크리에이터 대시보드, 채널 통계판과 비슷합니다.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="채널 현황">
+<meta name="theme-color" content="#1c1c1e">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#0e0e10);--ink:light-dark(#1c1c1e,#f4f4f4);--mute:light-dark(#6b6b70,#a0a0a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Gothic A1",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.w{max-width:1040px;margin:0 auto;padding:0 16px}
+.bar0{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 0 12px}
+.bar0 h1{font-size:22px;margin:0;font-weight:900}
+.bar0 small{display:block;color:var(--mute);font-size:13px}
+button{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:999px;padding:0 18px;height:44px;background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #4fa8ff;outline-offset:2px}
+
+/* BUILDY hero */
+.hero{border-radius:26px;padding:22px;background:linear-gradient(160deg,#fafaf8,#d9d8d4);color:#1f1f1f;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.hh{display:flex;gap:16px;align-items:center}
+.hh img{width:84px;height:84px;border-radius:50%;flex:none;background:#ccc;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.hh h2{margin:0;font-size:34px;line-height:1.05;font-weight:900}
+.hh p{margin:4px 0 0;color:#5d5d5d;font-size:15px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.big div{background:#fff;border-radius:16px;padding:12px 14px}
+.big b{display:block;font-size:28px;font-weight:900;line-height:1.1}
+.big span{font-size:13px;color:#6b6b6b}
+.plats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.pl{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;color:#1f1f1f;text-decoration:none;min-height:56px}
+.pl i{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:15px}
+.pl b{display:block;font-size:18px;line-height:1.1}
+.pl span{font-size:12px;color:#6b6b6b}
+
+h3.sec{font-size:20px;margin:28px 0 12px;font-weight:900}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
+.c{border-radius:24px;padding:18px;background:var(--cb);color:var(--ct);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.top{display:flex;align-items:center;gap:12px}
+.top img{width:60px;height:60px;border-radius:50%;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.top h4{font-size:21px;margin:0;line-height:1.15;font-weight:900}
+.top a{color:inherit;opacity:.75;font-size:13px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.nums div{background:var(--cp);border-radius:14px;padding:10px}
+.nums b{display:block;font-size:24px;font-weight:900;line-height:1.1}
+.nums span{font-size:12px;opacity:.8}
+.c h5{font-size:13px;margin:0 0 4px;opacity:.8}
+.v{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;font-size:14px;margin-top:8px}
+.v p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v em{font-style:normal;font-weight:900}
+.v div{grid-column:1/-1;height:8px;border-radius:4px;background:var(--cp)}
+.v div s{display:block;height:100%;border-radius:4px;background:var(--ca)}
+.hero .v div{background:#fff}.hero .v div s{background:#3a3a3a}
+.hero h5{font-size:13px;margin:18px 0 4px;color:#5d5d5d}
+footer{color:var(--mute);font-size:13px;padding:28px 0 calc(28px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="bar0"><div><h1>내 채널 현황</h1><small id="when">불러오는 중…</small></div><button id="re" type="button">새로 고침</button></div>
+<section class="hero" id="hero"></section>
+<h3 class="sec">다른 채널</h3>
+<div class="cards" id="cards"></div>
+<footer>숫자는 공개된 정보예요. 몇 분마다 저절로 바뀌어요.</footer>
+</div>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const n=x=>x==null?'-':x>=1e4?(x/1e4).toFixed(x>=1e5?0:1).replace(/\.0$/,'')+'만':x.toLocaleString('ko-KR');
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
+// 채널 색: 배경, 글자, 숫자칸, 막대
+const TH={
+ 'UCwYitOHBpLSvWj8EY7gQh-g':['linear-gradient(150deg,#fff1e2,#e3efff)','#2a2118','rgba(255,255,255,.75)','#ff8a1f'],
+ 'UCA0GP12VvZXhca71Ub_0iWA':['linear-gradient(160deg,#1b2150,#0d1030)','#fff','rgba(255,255,255,.1)','#f5b316'],
+ 'UCzGNRJD4u2oru7V0XNHl_4g':['linear-gradient(150deg,#ffe8dd,#ffd2c2)','#3a1f12','rgba(255,255,255,.7)','#f07a1a'],
+ 'UCajSFnXSxLxaGXtyEvVsW7g':['linear-gradient(150deg,#e2efff,#c5dcf7)','#141a5c','rgba(255,255,255,.7)','#3238b8'],
+ 'UCuQ1Jby9XVYpF6icuUbW0xA':['linear-gradient(150deg,#8a2cf2,#5b16c4)','#fff','rgba(255,255,255,.14)','#ff4fb0'],
+ 'UCZlVsbPSzBhbPVHbYtAE9rQ':['linear-gradient(150deg,#e4d4fb,#c4f1e4)','#2f1f55','rgba(255,255,255,.65)','#8a5cf0']
+};
+const PL={youtube:['#ff0033','▶','유튜브'],instagram:['linear-gradient(45deg,#f9a825,#e1306c,#833ab4)','IG','인스타'],tiktok:['#111','TT','틱톡'],x:['#111','X','X'],threads:['#111','@','스레드'],facebook:['#1877f2','f','페이스북']};
+const vids=(list,k)=>{const t=[...list].sort((a,b)=>b.views-a.views).slice(0,k),m=Math.max(1,...t.map(v=>v.views));
+  return t.map(v=>`<div class="v"><p>${esc(v.t)}</p><em>${n(v.views)}</em><div><s style="width:${Math.max(3,v.views/m*100)}%"></s></div></div>`).join('')||'<p>아직 영상이 없어요</p>'};
+function draw(d){
+  document.getElementById('when').textContent='업데이트 '+ago(d.updated);
+  const b=d.channels.find(c=>c.id==='UCAYw5iY2xZmx51qYQ0c-ygQ');
+  const so=d.social||[];
+  const fans=(b.subs||0)+so.reduce((a,s)=>a+(s.followers||0),0);
+  document.getElementById('hero').innerHTML=`<div class="hh"><img src="${esc(b.avatar)}" alt=""><div><h2>MR. BUILDY</h2><p>유튜브 + SNS 5개</p></div></div>
+   <div class="big"><div><b>${n(fans)}</b><span>전체 팔로워</span></div><div><b>${n(b.videos)}</b><span>유튜브 영상</span></div><div><b>${n(b.recentViews)}</b><span>최근 조회수</span></div></div>
+   <div class="plats">${[{p:'youtube',followers:b.subs,url:'https://www.youtube.com/channel/'+b.id},...so].map(s=>{const[c,l,name]=PL[s.p];
+     return `<a class="pl" href="${esc(s.url)}"><i style="background:${c}">${l}</i><div><b>${s.followers==null?'준비 중':n(s.followers)}</b><span>${name}</span></div></a>`}).join('')}</div>
+   <h5>잘 된 영상</h5>${vids(b.recent,3)}`;
+  document.getElementById('cards').innerHTML=d.channels.filter(c=>c!==b).sort((a,b)=>b.recentViews-a.recentViews).map(c=>{
+    const[cb,ct,cp,ca]=TH[c.id]||['#fff','#111','#eee','#e8261c'];
+    return `<article class="c" style="--cb:${cb};--ct:${ct};--cp:${cp};--ca:${ca}"><div class="top"><img src="${esc(c.avatar)}" alt=""><div><h4>${esc(c.name)}</h4><a href="https://www.youtube.com/channel/${esc(c.id)}">유튜브에서 보기</a></div></div>
+    <div class="nums"><div><b>${n(c.subs||0)}</b><span>구독자</span></div><div><b>${n(c.videos||c.recent.length)}</b><span>영상</span></div><div><b>${n(c.recentViews)}</b><span>최근 조회수</span></div></div>
+    <h5>잘 된 영상</h5>${vids(c.recent,3)}</article>`}).join('');
+}
+async function load(){
+  try{const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});draw(await r.json())}
+  catch(e){document.getElementById('when').textContent='불러오지 못했어요'}
+}
+document.getElementById('re').addEventListener('click',load);
+load();setInterval(load,5*60*1000);
+}
+</script>
+</body>
+</html>
