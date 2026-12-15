@@ -69,6 +69,12 @@ for name,cid in CH:
     if "err2" in d or not d["recent"]:
         if old.get("recent"): d["recent"]=old["recent"]
     d["recentViews"]=sum(x["views"] for x in d["recent"])
+    try:  # 채널 총 조회수 (정보 페이지)
+        m=re.search(r'"viewCountText":"([\d,]+|No) views?"',get(f"https://www.youtube.com/channel/{cid}/about"))
+        d["totalViews"]=num(m[1]) or 0 if m else None
+    except Exception: d["totalViews"]=None
+    if d["totalViews"] is None: d["totalViews"]=old.get("totalViews")
+    d["totalViews"]=max(d["totalViews"] or 0, d["recentViews"])
     out.append(d)
 SOCIAL=[
  {"p":"instagram","url":"https://www.instagram.com/mrbuildy.official/"},

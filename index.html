@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>내 채널 현황</title>
-<meta name="claude:search" content="유튜브 채널 7개와 SNS 계정의 구독자, 팔로워, 영상 수, 최근 조회수를 한 화면에 모아 보는 휴대폰용 현황판입니다. 채널마다 프로필 사진과 그 채널 색으로 꾸민 카드가 있고, 몇 분마다 새 숫자로 바뀝니다. 크리에이터 대시보드, 채널 통계판과 비슷합니다.">
+<meta name="claude:search" content="유튜브 채널 7개와 SNS 계정의 구독자, 팔로워, 영상 수, 총 조회수를 한 화면에 모아 보는 휴대폰용 현황판입니다. 채널마다 프로필 사진과 그 채널 색으로 꾸민 카드가 있고, 몇 분마다 새 숫자로 바뀝니다. 크리에이터 대시보드, 채널 통계판과 비슷합니다.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="채널 현황">
@@ -96,14 +96,14 @@ function draw(d){
   const so=d.social||[];
   const fans=(b.subs||0)+so.reduce((a,s)=>a+(s.followers||0),0);
   document.getElementById('hero').innerHTML=`<div class="hh"><img src="${esc(b.avatar)}" alt=""><div><h2>MR. BUILDY</h2><p>유튜브 + SNS 5개</p></div></div>
-   <div class="big"><div><b>${n(fans)}</b><span>전체 팔로워</span></div><div><b>${n(b.videos)}</b><span>유튜브 영상</span></div><div><b>${n(b.recentViews)}</b><span>최근 조회수</span></div></div>
+   <div class="big"><div><b>${n(fans)}</b><span>전체 팔로워</span></div><div><b>${n(b.videos)}</b><span>유튜브 영상</span></div><div><b>${n(b.totalViews??b.recentViews)}</b><span>총 조회수</span></div></div>
    <div class="plats">${[{p:'youtube',followers:b.subs,url:'https://www.youtube.com/channel/'+b.id},...so].map(s=>{const[c,name]=PL[s.p];
      return `<a class="pl" href="${esc(s.url)}"><i style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[s.p]}"/></svg></i><div><b>${s.followers==null?'준비 중':n(s.followers)}</b><span>${name}</span></div></a>`}).join('')}</div>
    <h5>잘 된 영상</h5>${vids(b.recent,3)}`;
-  document.getElementById('cards').innerHTML=d.channels.filter(c=>c!==b).sort((a,b)=>b.recentViews-a.recentViews).map(c=>{
+  document.getElementById('cards').innerHTML=d.channels.filter(c=>c!==b).sort((a,b)=>(b.totalViews??b.recentViews)-(a.totalViews??a.recentViews)).map(c=>{
     const[cb,ct,cp,ca]=TH[c.id]||['#fff','#111','#eee','#e8261c'];
     return `<article class="c" style="--cb:${cb};--ct:${ct};--cp:${cp};--ca:${ca}"><div class="top"><img src="${esc(c.avatar)}" alt=""><div><h4>${esc(c.name)}</h4><a href="https://www.youtube.com/channel/${esc(c.id)}">유튜브에서 보기</a></div></div>
-    <div class="nums"><div><b>${n(c.subs||0)}</b><span>구독자</span></div><div><b>${n(c.videos||c.recent.length)}</b><span>영상</span></div><div><b>${n(c.recentViews)}</b><span>최근 조회수</span></div></div>
+    <div class="nums"><div><b>${n(c.subs||0)}</b><span>구독자</span></div><div><b>${n(c.videos||c.recent.length)}</b><span>영상</span></div><div><b>${n(c.totalViews??c.recentViews)}</b><span>총 조회수</span></div></div>
     <h5>잘 된 영상</h5>${vids(c.recent,3)}</article>`}).join('');
 }
 async function load(){
