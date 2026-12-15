@@ -13,8 +13,21 @@ UA={"User-Agent":"Mozilla/5.0","Accept-Language":"en-US,en"}
 def get(u):
     return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=20).read().decode("utf-8","ignore")
 def num(s):
-    s=s.replace(",","");m=re.match(r"([\d.]+)([KMB]?)",s)
+    s=s.replace(",","").replace(" thousand","K").replace(" million","M").replace(" billion","B");m=re.match(r"([\d.]+)([KMB]?)",s)
     return round(float(m[1])*{"":1,"K":1e3,"M":1e6,"B":1e9}[m[2]]) if m else None
+def dec(x):
+    try: return json.loads('"'+x+'"')
+    except Exception: return x
+def tabs(cid):
+    """RSS가 막힐 때: 쇼츠·동영상 탭에서 영상과 조회수 읽기"""
+    res=[]
+    for ch in get(f"https://www.youtube.com/channel/{cid}/shorts").split('"shortsLockupViewModel":')[1:]:
+        v=re.search(r'"videoId":"([\w-]{11})"',ch); a=re.search(r'"accessibilityText":"(.*?), ([\d.,]+(?:[KMB]| thousand| million| billion)?|No) views? - play Short"',ch)
+        if v and a: res.append({"t":dec(a[1]),"v":v[1],"views":num(a[2]) or 0,"at":None})
+    for ch in get(f"https://www.youtube.com/channel/{cid}/videos").split('"lockupViewModel":')[1:]:
+        v=re.search(r'"contentId":"([\w-]{11})"',ch); t=re.search(r'"title":\{"content":"((?:[^"\\]|\\.)*)"',ch); w=re.search(r'"accessibilityLabel":"([\d.,]+(?:[KMB]| thousand| million| billion)?|No) views?"',ch)
+        if v and t: res.append({"t":dec(t[1]),"v":v[1],"views":(num(w[1]) or 0) if w else 0,"at":None})
+    seen=set(); return [x for x in res if not (x["v"] in seen or seen.add(x["v"]))][:15]
 ns={"a":"http://www.w3.org/2005/Atom","m":"http://search.yahoo.com/mrss/","yt":"http://www.youtube.com/xml/schemas/2015"}
 import os
 try: prev={c["id"]:c for c in json.load(open("data.json"))["channels"]}
@@ -29,7 +42,8 @@ for name,cid in CH:
             m=re.search(r'"accessibilityLabel":"([\d.,]+[KMB]?) subscribers?',h); d["subs"]=num(m[1]) if m else None
         m=re.search(r'"(?:text|content)":"([\d.,]+[KMB]?) videos?"',h); d["videos"]=num(m[1]) if m else None
         if d["videos"] is None:
-            m=re.search(r'subscribers?, ([\d.,]+[KMB]?) videos?"',h); d["videos"]=num(m[1]) if m else None
+            m=re.search(r'subscribers?, ([\d.,]+[KMB]?) videos?"',h) or re.search(r'"accessibilityLabel":"([\d.,]+[KMB]?) videos?"',h); d["videos"]=num(m[1]) if m else None
+        if d["subs"] is None and '"channelMetadataRenderer"' in h: d["subs"]=0
         m=re.search(r'"avatar":\{"thumbnails":\[\{"url":"([^"]+)"',h); d["avatar"]=None
         if m:
             import os; os.makedirs("avatars",exist_ok=True)
@@ -42,6 +56,13 @@ for name,cid in CH:
             d["recent"].append({"t":e.find("a:title",ns).text,"v":e.find("yt:videoId",ns).text,
               "views":int(st.get("views")) if st is not None else 0,"at":e.find("a:published",ns).text})
     except Exception as e: d["err2"]=str(e)
+    try:  # RSS + 쇼츠·동영상 탭 합치기 (한쪽이 막혀도 채워짐)
+        got={x["v"]:x for x in d["recent"]}
+        for x in tabs(cid):
+            if x["v"] in got: got[x["v"]]["views"]=max(got[x["v"]]["views"],x["views"])
+            else: got[x["v"]]=x
+        d["recent"]=list(got.values()); d.pop("err2",None)
+    except Exception as e: d["err3"]=str(e)
     old=prev.get(cid,{})
     if "err" in d:
         for k in ("subs","videos","avatar"): d[k]=old.get(k)
