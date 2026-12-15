@@ -9,7 +9,7 @@ CH = [
  ("BLORP","UCuQ1Jby9XVYpF6icuUbW0xA"),
  ("LOOK AGAIN","UCZlVsbPSzBhbPVHbYtAE9rQ"),
 ]
-UA={"User-Agent":"Mozilla/5.0","Accept-Language":"en-US,en"}
+UA={"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36","Cookie":"SOCS=CAI; CONSENT=YES+","Accept-Language":"en-US,en"}
 def get(u):
     return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=20).read().decode("utf-8","ignore")
 def num(s):
@@ -75,7 +75,9 @@ for name,cid in CH:
         for e in r.findall("a:entry",ns):
             st=e.find("m:group/m:community/m:statistics",ns)
             d["recent"].append({"t":e.find("a:title",ns).text,"v":e.find("yt:videoId",ns).text,
-              "views":int(st.get("views")) if st is not None else 0,"at":e.find("a:published",ns).text})
+              "views":int(st.get("views")) if st is not None else 0,"at":e.find("a:published",ns).text,
+              "likes":int(e.find("m:group/m:community/m:starRating",ns).get("count")) if e.find("m:group/m:community/m:starRating",ns) is not None else None,
+              "exact":st is not None})
     except Exception as e: d["err2"]=str(e)
     try:  # RSS + 쇼츠·동영상 탭 합치기 (한쪽이 막혀도 채워짐)
         got={x["v"]:x for x in d["recent"]}
@@ -102,14 +104,19 @@ for name,cid in CH:
         d["recent"]=old["recent"]
     from concurrent.futures import ThreadPoolExecutor
     oldv={x["v"]:x for x in old.get("recent",[])}
+    dbg={"watch":0,"rss":sum(1 for x in d["recent"] if x.get("exact")),"miss":0,"why":""}
     def fill(x):
         try: vw,lk=exact(x["v"])
-        except Exception: vw=lk=None
+        except Exception as e: vw=lk=None; dbg["why"]=str(e)[:60]
         o=oldv.get(x["v"],{})
-        if vw is not None: x["views"]=vw; x["exact"]=True
+        if vw is not None: x["views"]=vw; x["exact"]=True; dbg["watch"]+=1
+        elif x.get("exact"): pass  # RSS 숫자가 정확함
         elif o.get("exact"): x["views"]=max(x["views"],o["views"]); x["exact"]=True
-        x["likes"]=lk if lk is not None else o.get("likes",0)
+        else: dbg["miss"]+=1
+        cands=[v for v in (lk,x.get("likes"),o.get("likes")) if v is not None]
+        x["likes"]=lk if lk is not None else (x.get("likes") if x.get("likes") is not None else max(cands or [0]))
     with ThreadPoolExecutor(6) as ex: list(ex.map(fill,d["recent"]))
+    d["dbg"]=dbg
     d["recentViews"]=sum(x["views"] for x in d["recent"])
     d["totalViews"]=d["recentViews"]
     d["likes"]=sum(x.get("likes") or 0 for x in d["recent"])
