@@ -32,6 +32,11 @@ def uploads(cid):
         if v and t: res.append({"t":dec(t[1]),"v":v[1],"views":(num(w[1]) or 0) if w else 0,"at":None})
     m=re.search(r'"numVideosText":\{"runs":\[\{"text":"([\d,]+)"',h)
     return res,(num(m[1]) if m else None)
+def exact(v):
+    """영상 페이지: 반올림 안 된 정확한 조회수·좋아요"""
+    h=get(f"https://www.youtube.com/watch?v={v}")
+    a=re.search(r'"viewCount":"(\d+)"',h); b=re.search(r'"likeCount":"(\d+)"',h)
+    return (int(a[1]) if a else None),(int(b[1]) if b else None)
 def tabs(cid):
     """RSS가 막힐 때: 쇼츠·동영상 탭에서 영상과 조회수 읽기"""
     res=[]
@@ -47,6 +52,8 @@ import os
 try: prev={c["id"]:c for c in json.load(open("data.json"))["channels"]}
 except Exception: prev={}
 out=[]
+try: studio=json.load(open("studio.json"))  # 댓글·공유: 하루 한 번 Studio에서 읽어 둔 숫자
+except Exception: studio={}
 for name,cid in CH:
     d={"name":name,"id":cid,"subs":None,"videos":None,"recent":[]}
     try:
@@ -93,8 +100,20 @@ for name,cid in CH:
     except Exception as e: d["err4"]=str(e)
     if old.get("recent") and len(d["recent"])<len(old["recent"])//2:  # 이번에 덜 읽혔으면 지난 숫자 유지
         d["recent"]=old["recent"]
+    from concurrent.futures import ThreadPoolExecutor
+    oldv={x["v"]:x for x in old.get("recent",[])}
+    def fill(x):
+        try: vw,lk=exact(x["v"])
+        except Exception: vw=lk=None
+        o=oldv.get(x["v"],{})
+        if vw is not None: x["views"]=vw; x["exact"]=True
+        elif o.get("exact"): x["views"]=max(x["views"],o["views"]); x["exact"]=True
+        x["likes"]=lk if lk is not None else o.get("likes",0)
+    with ThreadPoolExecutor(6) as ex: list(ex.map(fill,d["recent"]))
     d["recentViews"]=sum(x["views"] for x in d["recent"])
     d["totalViews"]=d["recentViews"]
+    d["likes"]=sum(x.get("likes") or 0 for x in d["recent"])
+    st=studio.get(cid,{}); d["comments"]=st.get("comments"); d["shares"]=st.get("shares")
     out.append(d)
 SOCIAL=[
  {"p":"instagram","url":"https://www.instagram.com/mrbuildy.official/"},
