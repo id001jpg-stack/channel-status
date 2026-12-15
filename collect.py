@@ -18,6 +18,20 @@ def num(s):
 def dec(x):
     try: return json.loads('"'+x+'"')
     except Exception: return x
+def uploads(cid):
+    """전체 공개 영상 목록(업로드 재생목록, 최대 100개) -> 영상 수와 각 조회수"""
+    h=get(f"https://www.youtube.com/playlist?list=UU{cid[2:]}")
+    res=[]
+    for ch in h.split('"lockupViewModel":')[1:]:
+        v=re.search(r'"contentId":"([\w-]{11})"',ch); t=re.search(r'"title":\{"content":"((?:[^"\\]|\\.)*)"',ch)
+        w=re.search(r'"accessibilityLabel":"([\d.,]+(?:[KMB]| thousand| million| billion)?|No) views?"',ch)
+        if v and t: res.append({"t":dec(t[1]),"v":v[1],"views":(num(w[1]) or 0) if w else 0,"at":None})
+    for ch in h.split('"shortsLockupViewModel":')[1:]:  # 쇼츠만 있는 채널은 이 모양
+        v=re.search(r'"videoId":"([\w-]{11})"',ch); t=re.search(r'"primaryText":\{"content":"((?:[^"\\]|\\.)*)"',ch)
+        w=re.search(r'"content":"([\d.,]+(?:[KMB]| thousand| million| billion)?|No) views?"',ch)
+        if v and t: res.append({"t":dec(t[1]),"v":v[1],"views":(num(w[1]) or 0) if w else 0,"at":None})
+    m=re.search(r'"numVideosText":\{"runs":\[\{"text":"([\d,]+)"',h)
+    return res,(num(m[1]) if m else None)
 def tabs(cid):
     """RSS가 막힐 때: 쇼츠·동영상 탭에서 영상과 조회수 읽기"""
     res=[]
@@ -68,13 +82,19 @@ for name,cid in CH:
         for k in ("subs","videos","avatar"): d[k]=old.get(k)
     if "err2" in d or not d["recent"]:
         if old.get("recent"): d["recent"]=old["recent"]
+    try:  # 전체 공개 영상 다 합치기 (정보 페이지 숫자는 며칠 늦게 바뀌어서 안 씀)
+        allv,cnt=uploads(cid)
+        got={x["v"]:x for x in d["recent"]}
+        for x in allv:
+            if x["v"] in got: got[x["v"]]["views"]=max(got[x["v"]]["views"],x["views"])
+            else: got[x["v"]]=x
+        if allv: d["recent"]=list(got.values())
+        if cnt is not None: d["videos"]=cnt
+    except Exception as e: d["err4"]=str(e)
+    if old.get("recent") and len(d["recent"])<len(old["recent"])//2:  # 이번에 덜 읽혔으면 지난 숫자 유지
+        d["recent"]=old["recent"]
     d["recentViews"]=sum(x["views"] for x in d["recent"])
-    try:  # 채널 총 조회수 (정보 페이지)
-        m=re.search(r'"viewCountText":"([\d,]+|No) views?"',get(f"https://www.youtube.com/channel/{cid}/about"))
-        d["totalViews"]=num(m[1]) or 0 if m else None
-    except Exception: d["totalViews"]=None
-    if d["totalViews"] is None: d["totalViews"]=old.get("totalViews")
-    d["totalViews"]=max(d["totalViews"] or 0, d["recentViews"])
+    d["totalViews"]=d["recentViews"]
     out.append(d)
 SOCIAL=[
  {"p":"instagram","url":"https://www.instagram.com/mrbuildy.official/"},
