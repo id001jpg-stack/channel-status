@@ -16,6 +16,9 @@ def num(s):
     s=s.replace(",","");m=re.match(r"([\d.]+)([KMB]?)",s)
     return round(float(m[1])*{"":1,"K":1e3,"M":1e6,"B":1e9}[m[2]]) if m else None
 ns={"a":"http://www.w3.org/2005/Atom","m":"http://search.yahoo.com/mrss/","yt":"http://www.youtube.com/xml/schemas/2015"}
+import os
+try: prev={c["id"]:c for c in json.load(open("data.json"))["channels"]}
+except Exception: prev={}
 out=[]
 for name,cid in CH:
     d={"name":name,"id":cid,"subs":None,"videos":None,"recent":[]}
@@ -39,6 +42,11 @@ for name,cid in CH:
             d["recent"].append({"t":e.find("a:title",ns).text,"v":e.find("yt:videoId",ns).text,
               "views":int(st.get("views")) if st is not None else 0,"at":e.find("a:published",ns).text})
     except Exception as e: d["err2"]=str(e)
+    old=prev.get(cid,{})
+    if "err" in d:
+        for k in ("subs","videos","avatar"): d[k]=old.get(k)
+    if "err2" in d or not d["recent"]:
+        if old.get("recent"): d["recent"]=old["recent"]
     d["recentViews"]=sum(x["views"] for x in d["recent"])
     out.append(d)
 SOCIAL=[
