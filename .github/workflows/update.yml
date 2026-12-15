@@ -1,19 +1,39 @@
 name: update
+# 깃허브 예약(cron)은 자주 늦음 -> 한 번 켜지면 5시간 반 동안 직접 15분마다 모으고, 끝나면 스스로 다음 회차를 켬
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7 * * * *"   # 예비: 혹시 끊겨도 1시간 안에 다시 켜짐
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
+concurrency:
+  group: update
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - run: python3 collect.py
-      - run: |
+      - name: collect every 15 min
+        run: |
           git config user.name "status-bot"
           git config user.email "status-bot@users.noreply.github.com"
-          git add data.json avatars
-          git commit -m "update data" || exit 0
-          git push
+          end=$(( $(date +%s) + 5*3600 + 30*60 ))
+          while :; do
+            start=$(date +%s)
+            git pull -q --rebase origin main || true
+            python3 collect.py || true
+            git add data.json avatars
+            if git commit -qm "update data"; then
+              git push -q origin HEAD:main || { git pull -q --rebase origin main && git push -q origin HEAD:main; } || true
+            fi
+            next=$(( start + 900 ))
+            [ "$next" -ge "$end" ] && break
+            wait=$(( next - $(date +%s) )); [ "$wait" -gt 0 ] && sleep "$wait"
+          done
+      - name: start next round
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --ref main
