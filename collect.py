@@ -1,5 +1,5 @@
 """유튜브 채널 공개 숫자 모으기 (로그인·API 키 없음) -> data.json"""
-import json, re, urllib.request, datetime, xml.etree.ElementTree as ET
+import json, time, re, urllib.request, datetime, xml.etree.ElementTree as ET
 CH = [
  ("MR. BUILDY","UCAYw5iY2xZmx51qYQ0c-ygQ"),
  ("보는 수학","UCwYitOHBpLSvWj8EY7gQh-g"),
@@ -36,7 +36,11 @@ def exact(v):
     """영상 페이지: 반올림 안 된 정확한 조회수·좋아요"""
     h=get(f"https://www.youtube.com/watch?v={v}")
     a=re.search(r'"viewCount":"(\d+)"',h); b=re.search(r'"likeCount":"(\d+)"',h)
-    return (int(a[1]) if a else None),(int(b[1]) if b else None)
+    lk=int(b[1]) if b else None
+    if lk is None:
+        c=re.search(r'along with ([\d,]+) other',h)
+        if c: lk=int(c[1].replace(",",""))+1
+    return (int(a[1]) if a else None),lk
 def tabs(cid):
     """RSS가 막힐 때: 쇼츠·동영상 탭에서 영상과 조회수 읽기"""
     res=[]
@@ -106,8 +110,15 @@ for name,cid in CH:
     oldv={x["v"]:x for x in old.get("recent",[])}
     dbg={"watch":0,"rss":sum(1 for x in d["recent"] if x.get("exact")),"miss":0,"why":""}
     def fill(x):
-        try: vw,lk=exact(x["v"])
-        except Exception as e: vw=lk=None; dbg["why"]=str(e)[:60]
+        o_=oldv.get(x["v"],{})
+        vw=lk=None
+        for k in range(2):  # 한 번 더 시도
+            try: vw,lk=exact(x["v"])
+            except Exception as e: dbg["why"]=str(e)[:60]
+            if vw is not None and lk is not None: break
+            time.sleep(2)
+        if vw is not None and o_.get("exact"): vw=max(vw,o_["views"])  # 조회수·좋아요는 줄지 않음
+        if lk is not None or o_.get("likes") is not None: lk=max(lk or 0,o_.get("likes") or 0)
         o=oldv.get(x["v"],{})
         if vw is not None: x["views"]=vw; x["exact"]=True; dbg["watch"]+=1
         elif x.get("exact"): pass  # RSS 숫자가 정확함
@@ -115,7 +126,7 @@ for name,cid in CH:
         else: dbg["miss"]+=1
         cands=[v for v in (lk,x.get("likes"),o.get("likes")) if v is not None]
         x["likes"]=lk if lk is not None else (x.get("likes") if x.get("likes") is not None else max(cands or [0]))
-    with ThreadPoolExecutor(6) as ex: list(ex.map(fill,d["recent"]))
+    with ThreadPoolExecutor(3) as ex: list(ex.map(fill,d["recent"]))
     d["dbg"]=dbg
     d["recentViews"]=sum(x["views"] for x in d["recent"])
     d["totalViews"]=d["recentViews"]
