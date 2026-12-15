@@ -48,7 +48,10 @@ SOCIAL=[
  {"p":"x","url":"https://x.com/mrbuildy_tv"},
  {"p":"facebook","url":"https://www.facebook.com/profile.php?id=61596901865732"},
 ]
-for s_ in SOCIAL: s_["followers"]=None
-json.dump({"social":SOCIAL,"updated":datetime.datetime.now(datetime.timezone.utc).isoformat(),"channels":out},
+import os
+saved=json.load(open("social.json")) if os.path.exists("social.json") else {}
+for s_ in SOCIAL: s_["followers"]=saved.get(s_["p"])
+socialAt=saved.get("checked")
+json.dump({"social":SOCIAL,"socialAt":socialAt,"updated":datetime.datetime.now(datetime.timezone.utc).isoformat(),"channels":out},
           open("data.json","w"),ensure_ascii=False)
 for d in out: print(d["name"],d["subs"],d["videos"],len(d["recent"]),d["recentViews"],d.get("err",""),d.get("err2",""))
