@@ -101,9 +101,12 @@ for name,cid in CH:
         for x in allv:
             if x["v"] in got: got[x["v"]]["views"]=max(got[x["v"]]["views"],x["views"])
             else: got[x["v"]]=x
-        if allv: d["recent"]=list(got.values())
+        if allv: d["recent"]=list(got.values()); d["latest"]=[x["v"] for x in allv[:3]]  # 업로드 목록은 최신이 맨 앞
         if cnt is not None: d["videos"]=cnt
     except Exception as e: d["err4"]=str(e)
+    if not d.get("latest"):  # 목록을 못 읽으면 RSS 날짜로, 그것도 없으면 지난 값
+        dated=sorted([x for x in d["recent"] if x.get("at")],key=lambda x:x["at"],reverse=True)
+        d["latest"]=[x["v"] for x in dated[:3]] or old.get("latest",[])
     if old.get("recent") and len(d["recent"])<len(old["recent"])//2:  # 이번에 덜 읽혔으면 지난 숫자 유지
         d["recent"]=old["recent"]
     from concurrent.futures import ThreadPoolExecutor
@@ -144,6 +147,14 @@ import os
 saved=json.load(open("social.json")) if os.path.exists("social.json") else {}
 for s_ in SOCIAL: s_["followers"]=saved.get(s_["p"])
 socialAt=saved.get("checked")
+# 다른 채널의 SNS (social.json 안 "blorp": {"instagram":숫자,"tiktok":숫자})
+EXTRA={"UCuQ1Jby9XVYpF6icuUbW0xA":("blorp",[
+ {"p":"instagram","url":"https://www.instagram.com/blorpwtf/"},
+ {"p":"tiktok","url":"https://www.tiktok.com/@blorpwtf"}])}
+for d in out:
+    if d["id"] in EXTRA:
+        k,lst=EXTRA[d["id"]]; sv=saved.get(k,{})
+        d["social"]=[dict(x,followers=sv.get(x["p"])) for x in lst]
 json.dump({"social":SOCIAL,"socialAt":socialAt,"updated":datetime.datetime.now(datetime.timezone.utc).isoformat(),"channels":out},
           open("data.json","w"),ensure_ascii=False)
 for d in out: print(d["name"],d["subs"],d["videos"],len(d["recent"]),d["recentViews"],d.get("err",""),d.get("err2",""))
