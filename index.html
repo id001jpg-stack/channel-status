@@ -121,7 +121,13 @@ function draw(d){
     ${c.social?`<div class="cs">${plats(c.social)}</div>`:''}
     ${newest(c)}<h5>잘 된 영상 TOP 3</h5>${vids(c.recent,3)}</article>`}).join('');
 }
+const VER='202612181823';
+async function selfUpdate(){ // 화면 파일이 바뀌었으면 새로 불러오기 (휴대폰 앱 캐시 방지)
+  try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='(\d+)'/);
+    if(m&&m[1]!==VER&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace('./?v='+m[1])}}catch(e){}
+}
 async function load(){
+  selfUpdate();
   let d=null;
   for(const u of (location.hostname==='127.0.0.1'?['data.json?'+Date.now()]:['https://raw.githubusercontent.com/id001jpg-stack/channel-status/main/data.json?'+Date.now(),'data.json?'+Date.now()])){
     try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const x=await r.json();if(!d||x.updated>d.updated)d=x}}catch(e){}
