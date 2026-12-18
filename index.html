@@ -100,7 +100,7 @@ function draw(d){
   const b=d.channels.find(c=>c.id==='UCAYw5iY2xZmx51qYQ0c-ygQ');
   const so=d.social||[];
   const fans=(b.subs||0)+so.reduce((a,s)=>a+(s.followers||0),0);
-  document.getElementById('hero').innerHTML=`<div class="hh"><img src="${esc(b.avatar)}" alt=""><div><h2>MR. BUILDY</h2><p>유튜브 + SNS 5개</p></div></div>
+  document.getElementById('hero').innerHTML=`<div class="hh"><img src="${esc(b.avatar)}" alt=""><div><h2>MR. BUILDY</h2><p>유튜브 + SNS 5개${d.socialAt?` · SNS 확인 ${ago(d.socialAt)}`:''}</p></div></div>
    <div class="big"><div><b>${n(fans)}</b><span>전체 팔로워</span></div><div><b>${n(b.videos)}</b><span>유튜브 영상</span></div><div><b>${n(b.totalViews??b.recentViews)}</b><span>총 조회수</span></div></div>${eng(b,'big')}
    <div class="plats">${[{p:'youtube',followers:b.subs,url:'https://www.youtube.com/channel/'+b.id},...so].map(s=>{const[c,name]=PL[s.p];
      return `<a class="pl" href="${esc(s.url)}"><i style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[s.p]}"/></svg></i><div><b>${s.followers==null?'준비 중':n(s.followers)}</b><span>${name}</span></div></a>`}).join('')}</div>
@@ -112,11 +112,18 @@ function draw(d){
     <h5>잘 된 영상</h5>${vids(c.recent,3)}</article>`}).join('');
 }
 async function load(){
-  try{const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});draw(await r.json())}
+  let d=null;
+  for(const u of ['https://raw.githubusercontent.com/id001jpg-stack/channel-status/main/data.json?'+Date.now(),'data.json?'+Date.now()]){
+    try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const x=await r.json();if(!d||x.updated>d.updated)d=x}}catch(e){}
+  }
+  try{if(!d)throw 0;draw(d)}
   catch(e){document.getElementById('when').textContent='불러오지 못했어요'}
 }
 document.getElementById('re').addEventListener('click',load);
-load();setInterval(load,5*60*1000);
+load();setInterval(load,60*1000);
+// 앱을 다시 열거나 화면으로 돌아오면 바로 새 숫자
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+addEventListener('pageshow',load);addEventListener('focus',load);
 }
 </script>
 </body>
