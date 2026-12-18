@@ -110,15 +110,15 @@ function draw(d){
   const b=d.channels.find(c=>c.id==='UCAYw5iY2xZmx51qYQ0c-ygQ');
   const so=d.social||[];
   const fans=(b.subs||0)+so.reduce((a,s)=>a+(s.followers||0),0);
-  document.getElementById('hero').innerHTML=`<div class="hh"><img src="${esc(b.avatar)}" alt=""><div><h2>MR. BUILDY</h2><p>유튜브 + SNS 5개${d.socialAt?` · SNS 확인 ${ago(d.socialAt)}`:''}</p></div></div>
-   <div class="big"><div><b>${n(fans)}</b><span>전체 팔로워</span></div><div><b>${n(b.videos)}</b><span>유튜브 영상</span></div><div><b>${n(b.totalViews??b.recentViews)}</b><span>총 조회수</span></div></div>${eng(b,'big')}
-   ${plats([{p:'youtube',followers:b.subs,url:'https://www.youtube.com/channel/'+b.id},...so])}
+  document.getElementById('hero').innerHTML=`<div class="hh"><img src="${esc(b.avatar)}" alt=""><div><h2>MR. BUILDY</h2><p><a href="https://www.youtube.com/channel/${esc(b.id)}" style="color:inherit">유튜브에서 보기</a>${d.socialAt?` · SNS 확인 ${ago(d.socialAt)}`:''}</p></div></div>
+   <div class="big"><div><b>${n(b.subs||0)}</b><span>구독자</span></div><div><b>${n(b.videos)}</b><span>영상</span></div><div><b>${n(b.totalViews??b.recentViews)}</b><span>총 조회수</span></div></div>${eng(b,'big')}
+   ${plats(so)}
    ${newest(b)}<h5>잘 된 영상 TOP 3</h5>${vids(b.recent,3)}`;
   document.getElementById('cards').innerHTML=d.channels.filter(c=>c!==b).sort((a,b)=>(b.totalViews??b.recentViews)-(a.totalViews??a.recentViews)).map(c=>{
     const[cb,ct,cp,ca]=TH[c.id]||['#fff','#111','#eee','#e8261c'];
     return `<article class="c" style="--cb:${cb};--ct:${ct};--cp:${cp};--ca:${ca}"><div class="top"><img src="${esc(c.avatar)}" alt=""><div><h4>${esc(c.name)}</h4><a href="https://www.youtube.com/channel/${esc(c.id)}">유튜브에서 보기</a></div></div>
     <div class="nums"><div><b>${n(c.subs||0)}</b><span>구독자</span></div><div><b>${n(c.videos||c.recent.length)}</b><span>영상</span></div><div><b>${n(c.totalViews??c.recentViews)}</b><span>총 조회수</span></div></div>${eng(c)}
-    ${c.social?`<div class="cs">${plats([{p:'youtube',followers:c.subs,url:'https://www.youtube.com/channel/'+c.id},...c.social])}</div>`:''}
+    ${c.social?`<div class="cs">${plats(c.social)}</div>`:''}
     ${newest(c)}<h5>잘 된 영상 TOP 3</h5>${vids(c.recent,3)}</article>`}).join('');
 }
 async function load(){
