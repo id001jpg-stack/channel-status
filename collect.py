@@ -8,7 +8,7 @@ CH = [
  ("히라가나부터 일본어","UCajSFnXSxLxaGXtyEvVsW7g"),
  ("BLORP","UCuQ1Jby9XVYpF6icuUbW0xA"),
  ("LOOK AGAIN","UCZlVsbPSzBhbPVHbYtAE9rQ"),
- ("나도 그 생각함","UCnFZvO7avZtBYlpgPJdoM-A"),
+ ("그냥 보통 날","UCnFZvO7avZtBYlpgPJdoM-A"),
  ("Shift Pets","UC94YVhokploEf6nCdD7yozg"),
 ]
 UA={"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36","Cookie":"SOCS=CAI; CONSENT=YES+","Accept-Language":"en-US,en"}
@@ -71,6 +71,8 @@ for name,cid in CH:
         if d["videos"] is None:
             m=re.search(r'subscribers?, ([\d.,]+[KMB]?) videos?"',h) or re.search(r'"accessibilityLabel":"([\d.,]+[KMB]?) videos?"',h); d["videos"]=num(m[1]) if m else None
         if d["subs"] is None and '"channelMetadataRenderer"' in h: d["subs"]=0
+        m=re.search(r'<meta property="og:title" content="([^"]+)"',h)  # 채널 이름은 유튜브에서 바로 (이름 바꿔도 자동 반영)
+        if m: d["name"]=__import__("html").unescape(m[1]).strip() or name
         m=re.search(r'"avatar":\{"thumbnails":\[\{"url":"([^"]+)"',h); d["avatar"]=None
         if m:
             import os; os.makedirs("avatars",exist_ok=True)
