@@ -45,6 +45,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #4fa8ff;outline-offset:2p
 .pl b{display:block;font-size:18px;line-height:1.1}
 .pl span{font-size:12px;color:#6b6b6b}
 
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);color:#111;border-radius:99px;padding:3px 10px 3px 3px;text-decoration:none}.chip i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none}.chip svg{width:12px;height:12px;fill:#fff}.chip b{font-size:13px;font-weight:800}
+.more{display:none}.open .more{display:block}[data-cid]{cursor:pointer;-webkit-tap-highlight-color:transparent}.tap{text-align:center;font-size:12px;font-weight:700;opacity:.6;margin-top:8px}.cs{margin:0!important}
 h3.sec{font-size:20px;margin:28px 0 12px;font-weight:900}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
 .c{border-radius:24px;padding:18px;background:var(--cb);color:var(--ct);box-shadow:0 8px 24px rgba(0,0,0,.08)}
@@ -110,8 +112,14 @@ const bars=(t,rank)=>{const m=Math.max(1,...t.map(v=>v.views));
 const vids=(list,k)=>bars([...list].sort((a,b)=>b.views-a.views).slice(0,k),true);
 const newest=c=>{const by=Object.fromEntries(c.recent.map(v=>[v.v,v]));const t=(c.latest||[]).map(id=>by[id]).filter(Boolean);
   return t.length?`<h5>최근 올린 영상</h5>${bars(t,false)}`:''};
-const plats=list=>`<div class="plats">${list.map(s=>{const[c,name]=PL[s.p];
-  return `<a class="pl" href="${esc(s.url)}"><i style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[s.p]}"/></svg></i><div><b>${s.followers==null?'준비 중':n(s.followers)}</b><span>${name}</span></div></a>`}).join('')}</div>`;
+const plats=list=>`<div class="chips">${list.map(s=>{const[c,name]=PL[s.p];
+  return `<a class="chip" href="${esc(s.url)}" title="${name}"><i style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[s.p]}"/></svg></i><b>${s.followers==null?'-':n(s.followers)}</b></a>`}).join('')}</div>`;
+// 탭하면 영상 현황 열기 (열어 둔 채널은 새로 고침해도 유지)
+const OPEN=new Set(JSON.parse(localStorage.getItem('open')||'[]'));
+const more=(id,inner)=>`<div class="more">${inner}</div><div class="tap">${OPEN.has(id)?'▲ 접기':'▼ 영상 현황 보기'}</div>`;
+document.addEventListener('click',e=>{if(e.target.closest('a'))return;const k=e.target.closest('[data-cid]');if(!k)return;
+  const id=k.dataset.cid;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);localStorage.setItem('open',JSON.stringify([...OPEN]));
+  k.classList.toggle('open',OPEN.has(id));k.querySelector('.tap').textContent=OPEN.has(id)?'▲ 접기':'▼ 영상 현황 보기'});
 function draw(d){
   document.getElementById('when').textContent='업데이트 '+ago(d.updated);
   const b=d.channels.find(c=>c.id==='UCAYw5iY2xZmx51qYQ0c-ygQ');
@@ -120,15 +128,16 @@ function draw(d){
   document.getElementById('hero').innerHTML=`<div class="hh"><img src="${esc(b.avatar)}" alt=""><div><h2>MR. BUILDY</h2><p><a href="https://www.youtube.com/channel/${esc(b.id)}" style="color:inherit">유튜브에서 보기</a>${d.socialAt?` · SNS 확인 ${ago(d.socialAt)}`:''}</p></div></div>
    <div class="big six"><div><b>${n(b.subs||0)}</b><span>구독자</span></div><div><b>${n(b.videos)}</b><span>영상</span></div><div><b>${n(b.totalViews??b.recentViews)}</b><span>총 조회수</span></div>${eng(b)}</div>
    ${plats(so)}
-   ${newest(b)}<h5>잘 된 영상 TOP 3</h5>${vids(b.recent,3)}`;
+   ${more(b.id,`${newest(b)}<h5>잘 된 영상 TOP 3</h5>${vids(b.recent,3)}`)}`;
+  const hero=document.getElementById('hero');hero.dataset.cid=b.id;hero.classList.toggle('open',OPEN.has(b.id));
   document.getElementById('cards').innerHTML=d.channels.filter(c=>c!==b).sort((a,b)=>(b.totalViews??b.recentViews)-(a.totalViews??a.recentViews)).map(c=>{
     const[cb,ct,cp,ca]=TH[c.id]||['#fff','#111','#eee','#e8261c'];
-    return `<article class="c" style="--cb:${cb};--ct:${ct};--cp:${cp};--ca:${ca}"><div class="top"><img src="${esc(c.avatar)}" alt=""><div><h4>${esc(c.name)}</h4><a href="https://www.youtube.com/channel/${esc(c.id)}">유튜브에서 보기</a></div></div>
+    return `<article class="c${OPEN.has(c.id)?' open':''}" data-cid="${esc(c.id)}" style="--cb:${cb};--ct:${ct};--cp:${cp};--ca:${ca}"><div class="top"><img src="${esc(c.avatar)}" alt=""><div><h4>${esc(c.name)}</h4><a href="https://www.youtube.com/channel/${esc(c.id)}">유튜브에서 보기</a></div></div>
     <div class="nums six"><div><b>${n(c.subs||0)}</b><span>구독자</span></div><div><b>${n(c.videos||c.recent.length)}</b><span>영상</span></div><div><b>${n(c.totalViews??c.recentViews)}</b><span>총 조회수</span></div>${eng(c)}</div>
     ${c.social?`<div class="cs">${plats(c.social)}</div>`:''}
-    ${newest(c)}<h5>잘 된 영상 TOP 3</h5>${vids(c.recent,3)}</article>`}).join('');
+    ${more(c.id,`${newest(c)}<h5>잘 된 영상 TOP 3</h5>${vids(c.recent,3)}`)}</article>`}).join('');
 }
-const VER='202612200652';
+const VER='202612200841';
 async function loadBrief(){try{const r=await fetch((location.hostname==='127.0.0.1'?'':'https://raw.githubusercontent.com/id001jpg-stack/channel-status/main/')+'briefing.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json();const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));document.getElementById('bdate').textContent=b.date||'';document.getElementById('blist').innerHTML=(b.lines||[]).map(l=>'<li>'+esc(l)+'</li>').join('');document.getElementById('brief').hidden=false}catch(e){}}
 async function selfUpdate(){ // 화면 파일이 바뀌었으면 새로 불러오기 (휴대폰 앱 캐시 방지)
   try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='(\d+)'/);
