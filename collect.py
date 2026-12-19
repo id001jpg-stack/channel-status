@@ -71,8 +71,11 @@ for name,cid in CH:
         if d["videos"] is None:
             m=re.search(r'subscribers?, ([\d.,]+[KMB]?) videos?"',h) or re.search(r'"accessibilityLabel":"([\d.,]+[KMB]?) videos?"',h); d["videos"]=num(m[1]) if m else None
         if d["subs"] is None and '"channelMetadataRenderer"' in h: d["subs"]=0
-        m=re.search(r'<meta property="og:title" content="([^"]+)"',h)  # 채널 이름은 유튜브에서 바로 (이름 바꿔도 자동 반영)
-        if m: d["name"]=__import__("html").unescape(m[1]).strip() or name
+        try:  # 채널 이름은 유튜브에서 바로 (이름 바꿔도 자동 반영). 한국어로 받아야 번역 이름(Seeing Math 등)이 안 나옴
+            hk=urllib.request.urlopen(urllib.request.Request(f"https://www.youtube.com/channel/{cid}?hl=ko",headers={**UA,"Accept-Language":"ko-KR,ko"}),timeout=20).read().decode("utf-8","ignore")
+            m=re.search(r'<meta property="og:title" content="([^"]+)"',hk)
+            if m: d["name"]=__import__("html").unescape(m[1]).strip() or name
+        except Exception: pass
         m=re.search(r'"avatar":\{"thumbnails":\[\{"url":"([^"]+)"',h); d["avatar"]=None
         if m:
             import os; os.makedirs("avatars",exist_ok=True)
