@@ -8,6 +8,7 @@ CH = [
  ("히라가나부터 일본어","UCajSFnXSxLxaGXtyEvVsW7g"),
  ("BLORP","UCuQ1Jby9XVYpF6icuUbW0xA"),
  ("LOOK AGAIN","UCZlVsbPSzBhbPVHbYtAE9rQ"),
+ ("나도 그 생각함","UCnFZvO7avZtBYlpgPJdoM-A"),
 ]
 UA={"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36","Cookie":"SOCS=CAI; CONSENT=YES+","Accept-Language":"en-US,en"}
 def get(u):
