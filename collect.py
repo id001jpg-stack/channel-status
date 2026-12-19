@@ -128,7 +128,7 @@ for name,cid in CH:
             if vw is not None and lk is not None: break
             time.sleep(2)
         if vw is not None and o_.get("exact"): vw=max(vw,o_["views"])  # 조회수·좋아요는 줄지 않음
-        if lk is not None or o_.get("likes") is not None: lk=max(lk or 0,o_.get("likes") or 0)
+        # 좋아요는 취소될 수 있음 → 영상 페이지에서 읽은 진짜 숫자면 줄어도 그대로 씀 (못 읽었을 때만 예전 숫자)
         o=oldv.get(x["v"],{})
         if vw is not None: x["views"]=vw; x["exact"]=True; dbg["watch"]+=1
         elif x.get("exact"): pass  # RSS 숫자가 정확함
