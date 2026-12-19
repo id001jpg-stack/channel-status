@@ -46,7 +46,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #4fa8ff;outline-offset:2p
 .pl span{font-size:12px;color:#6b6b6b}
 
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);color:#111;border-radius:99px;padding:3px 10px 3px 3px;text-decoration:none}.chip i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none}.chip svg{width:12px;height:12px;fill:#fff}.chip b{font-size:13px;font-weight:800}
-.more{display:none}.open .more{display:block}[data-cid]{cursor:pointer;-webkit-tap-highlight-color:transparent}.tap{text-align:center;font-size:12px;font-weight:700;opacity:.6;margin-top:8px}.cs{margin:0!important}
+.cards{align-items:start}.more{display:none}.open .more{display:block}[data-cid]{cursor:pointer;-webkit-tap-highlight-color:transparent}.tap{text-align:center;font-size:12px;font-weight:700;opacity:.6;margin-top:8px}.cs{margin:0!important}
 h3.sec{font-size:20px;margin:28px 0 12px;font-weight:900}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
 .c{border-radius:24px;padding:18px;background:var(--cb);color:var(--ct);box-shadow:0 8px 24px rgba(0,0,0,.08)}
@@ -137,7 +137,7 @@ function draw(d){
     ${c.social?`<div class="cs">${plats(c.social)}</div>`:''}
     ${more(c.id,`${newest(c)}<h5>잘 된 영상 TOP 3</h5>${vids(c.recent,3)}`)}</article>`}).join('');
 }
-const VER='202612200841';
+const VER='202612200843';
 async function loadBrief(){try{const r=await fetch((location.hostname==='127.0.0.1'?'':'https://raw.githubusercontent.com/id001jpg-stack/channel-status/main/')+'briefing.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json();const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));document.getElementById('bdate').textContent=b.date||'';document.getElementById('blist').innerHTML=(b.lines||[]).map(l=>'<li>'+esc(l)+'</li>').join('');document.getElementById('brief').hidden=false}catch(e){}}
 async function selfUpdate(){ // 화면 파일이 바뀌었으면 새로 불러오기 (휴대폰 앱 캐시 방지)
   try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='(\d+)'/);
