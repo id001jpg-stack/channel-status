@@ -9,6 +9,7 @@ CH = [
  ("BLORP","UCuQ1Jby9XVYpF6icuUbW0xA"),
  ("LOOK AGAIN","UCZlVsbPSzBhbPVHbYtAE9rQ"),
  ("나도 그 생각함","UCnFZvO7avZtBYlpgPJdoM-A"),
+ ("Shift Pets","UC94YVhokploEf6nCdD7yozg"),
 ]
 UA={"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36","Cookie":"SOCS=CAI; CONSENT=YES+","Accept-Language":"en-US,en"}
 def get(u):
