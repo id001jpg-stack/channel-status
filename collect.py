@@ -10,6 +10,7 @@ CH = [
  ("LOOK AGAIN","UCZlVsbPSzBhbPVHbYtAE9rQ"),
  ("그냥 보통 날","UCnFZvO7avZtBYlpgPJdoM-A"),
  ("Shift Pets","UC94YVhokploEf6nCdD7yozg"),
+ ("댓글 안 달아도 됨","UC26Y2lqedjqFs1bgjLbKnZA"),
 ]
 UA={"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36","Cookie":"SOCS=CAI; CONSENT=YES+","Accept-Language":"en-US,en"}
 def get(u):
