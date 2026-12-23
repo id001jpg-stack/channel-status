@@ -46,7 +46,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #4fa8ff;outline-offset:2p
 .pl span{font-size:12px;color:#6b6b6b}
 
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.85);color:#111;border-radius:99px;padding:3px 10px 3px 3px;text-decoration:none}.chip i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none}.chip svg{width:12px;height:12px;fill:#fff}.chip b{font-size:13px;font-weight:800}
-.cards{align-items:start}.more{display:none}.open .more{display:block}[data-cid]{cursor:pointer;-webkit-tap-highlight-color:transparent}.tap{display:block;width:100%;border:0;background:rgba(127,127,127,.12);color:inherit;font:inherit;text-align:center;font-size:13px;font-weight:800;padding:9px;border-radius:12px;margin-top:10px;cursor:pointer;touch-action:manipulation}.cs{margin:0!important}
+.cards{align-items:start}@media (hover:none){body{cursor:pointer}}.more{display:none}.open .more{display:block}[data-cid]{cursor:pointer;-webkit-tap-highlight-color:transparent}.tap{display:block;width:100%;border:0;background:rgba(127,127,127,.12);color:inherit;font:inherit;text-align:center;font-size:13px;font-weight:800;padding:9px;border-radius:12px;margin-top:10px;cursor:pointer;touch-action:manipulation}.cs{margin:0!important}
 h3.sec{font-size:20px;margin:28px 0 12px;font-weight:900}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
 .c{border-radius:24px;padding:18px;background:var(--cb);color:var(--ct);box-shadow:0 8px 24px rgba(0,0,0,.08)}
@@ -116,12 +116,16 @@ const newest=c=>{const by=Object.fromEntries(c.recent.map(v=>[v.v,v]));const t=(
 const plats=list=>`<div class="chips">${list.map(s=>{const[c,name]=PL[s.p];
   return `<a class="chip" href="${esc(s.url)}" title="${name}"><i style="background:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[s.p]}"/></svg></i><b>${s.followers==null?'-':n(s.followers)}</b></a>`}).join('')}</div>`;
 // 탭하면 영상 현황 열기 (열어 둔 채널은 새로 고침해도 유지)
-const OPEN=new Set(JSON.parse(localStorage.getItem('open')||'[]'));
+const OPEN=new Set(JSON.parse(localStorage.getItem('open')||'[]').slice(-1));
 const more=(id,inner)=>`<div class="more">${inner}</div><button type="button" class="tap">${OPEN.has(id)?'▲ 접기':'▼ 영상 현황 보기'}</button>`;
 // 아이폰은 빈 칸 탭을 무시할 때가 있어서: 카드마다 onclick + 진짜 버튼
-function tog(e,k){if(e&&e.target.closest&&e.target.closest('a'))return;const id=k.dataset.cid;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);
-  try{localStorage.setItem('open',JSON.stringify([...OPEN]))}catch(_){}
-  k.classList.toggle('open',OPEN.has(id));const t=k.querySelector('.tap');if(t)t.textContent=OPEN.has(id)?'▲ 접기':'▼ 영상 현황 보기'}
+function setOpen(k,on){const id=k.dataset.cid;on?OPEN.add(id):OPEN.delete(id);k.classList.toggle('open',on);const t=k.querySelector('.tap');if(t)t.textContent=on?'▲ 접기':'▼ 영상 현황 보기'}
+function saveOpen(){try{localStorage.setItem('open',JSON.stringify([...OPEN]))}catch(_){}}
+function closeAll(except){document.querySelectorAll('[data-cid].open').forEach(x=>{if(x!==except)setOpen(x,false)});OPEN.clear();if(except&&except.classList.contains('open'))OPEN.add(except.dataset.cid)}
+// 하나만 열기: 다른 채널을 열면 전에 열어 둔 건 자동으로 닫힘
+function tog(e,k){if(e&&e.target.closest&&e.target.closest('a'))return;if(e)e.stopPropagation();const on=!k.classList.contains('open');closeAll(k);setOpen(k,on);saveOpen()}
+// 채널 칸 바깥(빈 곳)을 누르면 열어 둔 것 닫기
+document.addEventListener('click',e=>{if(e.target.closest&&(e.target.closest('[data-cid]')||e.target.closest('a,button,summary,details')))return;if(document.querySelector('[data-cid].open')){closeAll(null);saveOpen()}});
 function draw(d){
   document.getElementById('when').textContent='업데이트 '+ago(d.updated);
   const b=d.channels.find(c=>c.id==='UCAYw5iY2xZmx51qYQ0c-ygQ');
@@ -139,7 +143,7 @@ function draw(d){
     ${c.social?`<div class="cs">${plats(c.social)}</div>`:''}
     ${more(c.id,`${newest(c)}<h5>잘 된 영상 TOP 3</h5>${vids(c.recent,3)}`)}</article>`}).join('');
 }
-const VER='202612232233';
+const VER='202612232234';
 async function loadBrief(){try{const r=await fetch((location.hostname==='127.0.0.1'?'':'https://raw.githubusercontent.com/id001jpg-stack/channel-status/main/')+'briefing.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=await r.json();const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));document.getElementById('bdate').textContent=b.date||'';document.getElementById('blist').innerHTML=(b.lines||[]).map(l=>'<li>'+esc(l)+'</li>').join('');document.getElementById('brief').hidden=false}catch(e){}}
 async function selfUpdate(){ // 화면 파일이 바뀌었으면 새로 불러오기 (휴대폰 앱 캐시 방지)
   try{const t=await (await fetch('./?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='(\d+)'/);
