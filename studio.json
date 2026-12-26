@@ -1,8 +1,36 @@
-{"checked":"2026-12-26T06:16:55+09:00","note":"Studio 기준(약 2일 늦음)",
- "UCAYw5iY2xZmx51qYQ0c-ygQ":{"comments":14,"shares":7},
- "UCwYitOHBpLSvWj8EY7gQh-g":{"comments":28,"shares":41},
- "UCA0GP12VvZXhca71Ub_0iWA":{"comments":52,"shares":1},
- "UCzGNRJD4u2oru7V0XNHl_4g":{"comments":2,"shares":1},
- "UCajSFnXSxLxaGXtyEvVsW7g":{"comments":9,"shares":8},
- "UCuQ1Jby9XVYpF6icuUbW0xA":{"comments":61,"shares":7},
- "UCZlVsbPSzBhbPVHbYtAE9rQ":{"comments":28,"shares":4}}
+{
+ "checked": "2026-12-27T06:43:59+09:00",
+ "note": "Studio 기준(약 2일 늦음)",
+ "UCAYw5iY2xZmx51qYQ0c-ygQ": {
+  "comments": 15,
+  "shares": 9
+ },
+ "UCwYitOHBpLSvWj8EY7gQh-g": {
+  "comments": 30,
+  "shares": 54
+ },
+ "UCA0GP12VvZXhca71Ub_0iWA": {
+  "comments": 55,
+  "shares": 1
+ },
+ "UCzGNRJD4u2oru7V0XNHl_4g": {
+  "comments": 2,
+  "shares": 2
+ },
+ "UCajSFnXSxLxaGXtyEvVsW7g": {
+  "comments": 9,
+  "shares": 10
+ },
+ "UCuQ1Jby9XVYpF6icuUbW0xA": {
+  "comments": 77,
+  "shares": 7
+ },
+ "UCZlVsbPSzBhbPVHbYtAE9rQ": {
+  "comments": 28,
+  "shares": 4
+ },
+ "UCnFZvO7avZtBYlpgPJdoM-A": {
+  "comments": 0,
+  "shares": 0
+ }
+}
